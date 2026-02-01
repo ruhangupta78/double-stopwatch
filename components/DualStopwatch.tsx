@@ -188,18 +188,19 @@ export default function DualStopwatch() {
         bg-[radial-gradient(1000px_400px_at_50%_-20%,rgba(16,185,129,0.18),transparent_60%),linear-gradient(to_bottom,#09090b,#020203)]
         text-zinc-50
         px-4
-        [padding-top:env(safe-area-inset-top)]
-        [padding-bottom:env(safe-area-inset-bottom)]
+        pt-6
+        [padding-top:calc(env(safe-area-inset-top)+24px)]
+        [padding-bottom:calc(env(safe-area-inset-bottom)+12px)]
       "
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-4">
         <h1 className="text-lg font-semibold tracking-tight">Dual Stopwatch</h1>
         <span
           className={cn(
             "rounded-full px-3 py-1 text-xs font-medium backdrop-blur",
             running
-              ? "bg-emerald-500/20 text-emerald-100"
+              ? "bg-emerald-500/25 text-emerald-100"
               : "bg-white/10 text-zinc-200"
           )}
         >
@@ -208,7 +209,7 @@ export default function DualStopwatch() {
       </div>
 
       {/* Timers */}
-      <div className="grid grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-2 gap-4 mb-4">
         <TimerCard
           title="Locked In"
           active={activeMode === "lockedIn"}
@@ -226,7 +227,7 @@ export default function DualStopwatch() {
       </div>
 
       {/* Controls */}
-      <div className="grid grid-cols-3 gap-2 mb-3">
+      <div className="grid grid-cols-3 gap-3 mb-4">
         <ControlButton onClick={toggleRun} variant={running ? "pause" : "start"}>
           {running ? "Pause" : "Start"}
         </ControlButton>
@@ -239,11 +240,11 @@ export default function DualStopwatch() {
       </div>
 
       {/* Total */}
-      <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-3">
+      <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-4">
         <div className="flex items-end justify-between mb-2">
           <div>
             <div className="text-xs text-zinc-400">Total</div>
-            <div className="font-mono text-xl tracking-wide">
+            <div className="font-mono text-2xl tracking-wide">
               {formatTime(totalMs)}
             </div>
           </div>
@@ -252,7 +253,7 @@ export default function DualStopwatch() {
           </div>
         </div>
 
-        <div className="flex h-2 overflow-hidden rounded-full bg-white/10">
+        <div className="flex h-2.5 overflow-hidden rounded-full bg-white/10">
           <div
             className="bg-emerald-400/70"
             style={{ width: `${clampPct(lockedPct)}%` }}
@@ -284,20 +285,22 @@ function TimerCard({
 }) {
   const accent =
     color === "emerald"
-      ? "shadow-[0_0_0_1px_rgba(16,185,129,0.25),0_0_30px_rgba(16,185,129,0.15)]"
-      : "shadow-[0_0_0_1px_rgba(59,130,246,0.25),0_0_30px_rgba(59,130,246,0.15)]";
+      ? "shadow-[0_0_0_1px_rgba(16,185,129,0.25),0_0_30px_rgba(16,185,129,0.18)]"
+      : "shadow-[0_0_0_1px_rgba(59,130,246,0.25),0_0_30px_rgba(59,130,246,0.18)]";
 
   return (
     <div
       className={cn(
-        "rounded-2xl border p-3 backdrop-blur transition-all",
+        "rounded-2xl border p-4 backdrop-blur transition-all",
         active
-          ? cn("border-white/20 bg-white/10", accent)
-          : "border-white/10 bg-white/5"
+          ? cn("border-white/25 bg-white/12", accent)
+          : "border-white/10 bg-white/6"
       )}
     >
       <div className="text-xs text-zinc-400 mb-1">{title}</div>
-      <div className="font-mono text-2xl tracking-wide">{formatTime(time)}</div>
+      <div className="font-mono text-[2.25rem] leading-tight tracking-wide">
+        {formatTime(time)}
+      </div>
       <div className="text-xs text-zinc-400 mt-1">{pct.toFixed(1)}%</div>
     </div>
   );
@@ -314,19 +317,19 @@ function ControlButton({
 }) {
   const styles =
     variant === "start"
-      ? "bg-emerald-500/25 text-emerald-100"
+      ? "bg-emerald-500/30 text-emerald-100"
       : variant === "pause"
-      ? "bg-amber-500/25 text-amber-100"
+      ? "bg-amber-500/30 text-amber-100"
       : variant === "reset"
-      ? "bg-rose-500/25 text-rose-100"
-      : "bg-white/10 text-zinc-100";
+      ? "bg-rose-500/30 text-rose-100"
+      : "bg-white/12 text-zinc-100";
 
   return (
     <button
       onClick={onClick}
       className={cn(
-        "rounded-xl py-3 text-sm font-semibold transition active:scale-[0.98]",
-        "backdrop-blur border border-white/10",
+        "rounded-xl py-3.5 text-sm font-semibold transition active:scale-[0.97]",
+        "backdrop-blur border border-white/15",
         styles
       )}
     >
