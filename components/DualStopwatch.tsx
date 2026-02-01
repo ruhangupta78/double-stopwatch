@@ -16,6 +16,9 @@ const STORAGE_KEY = "dual-stopwatch:v3";
 
 /* ----------------------------- Utilities ----------------------------- */
 
+const MIN_REFLECTION_WORDS = 20;
+
+
 function clampNonNeg(n: unknown) {
   const x = typeof n === "number" ? n : Number(n);
   return Number.isFinite(x) && x >= 0 ? x : 0;
@@ -37,6 +40,10 @@ function formatTime(msTotal: number) {
   const pad3 = (x: number) => String(x).padStart(3, "0");
 
   return `${pad2(h)}:${pad2(m)}:${pad2(s)}.${pad3(ms)}`;
+}
+
+function wordCount(text: string) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
 function loadState(): PersistedState {
@@ -84,6 +91,10 @@ export default function DualStopwatch() {
   const startRef = useRef<number | null>(null);
   const modeRef = useRef<Mode>("lockedIn");
   const [tick, setTick] = useState(0);
+
+  /* Reset confirmation */
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [reflection, setReflection] = useState("");
 
   useEffect(() => {
     modeRef.current = activeMode;
@@ -171,12 +182,18 @@ export default function DualStopwatch() {
     }
   }
 
-  function reset() {
+  function requestReset() {
+    setReflection("");
+    setShowResetConfirm(true);
+  }
+
+  function confirmReset() {
     startRef.current = null;
     setRunning(false);
     setActiveMode("lockedIn");
     setLockedInMs(0);
     setRestingMs(0);
+    setShowResetConfirm(false);
   }
 
   /* ----------------------------- UI ----------------------------- */
@@ -187,8 +204,7 @@ export default function DualStopwatch() {
         min-h-screen w-full overflow-hidden
         bg-[radial-gradient(1000px_400px_at_50%_-20%,rgba(16,185,129,0.18),transparent_60%),linear-gradient(to_bottom,#09090b,#020203)]
         text-zinc-50
-        px-4
-        pt-6
+        px-4 pt-6
         [padding-top:calc(env(safe-area-inset-top)+24px)]
         [padding-bottom:calc(env(safe-area-inset-bottom)+12px)]
       "
@@ -234,7 +250,7 @@ export default function DualStopwatch() {
         <ControlButton onClick={switchMode} variant="neutral">
           Switch
         </ControlButton>
-        <ControlButton onClick={reset} variant="reset">
+        <ControlButton onClick={requestReset} variant="reset">
           Reset
         </ControlButton>
       </div>
@@ -264,6 +280,71 @@ export default function DualStopwatch() {
           />
         </div>
       </div>
+
+      {/* Reset Confirmation Modal */}
+      {showResetConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+          <div className="w-full max-w-lg rounded-2xl border border-white/15 bg-zinc-950 p-5">
+            <h2 className="text-lg font-semibold mb-2">Before you reset</h2>
+            <p className="text-sm text-zinc-400 mb-3">
+              Write a short reflection on how you spent your time.
+            </p>
+
+            <textarea
+              value={reflection}
+              onChange={e => setReflection(e.target.value)}
+              rows={6}
+              className="
+                w-full rounded-xl bg-white/5 border border-white/15
+                p-3 text-sm text-zinc-100 resize-none
+                focus:outline-none focus:ring-2 focus:ring-emerald-500/40
+              "
+              placeholder="What went well? What distracted you? What will you change next session?"
+            />
+
+            <div className="flex items-center justify-between mt-2 text-xs">
+              <span
+                className={cn(
+                  "font-medium",
+                  wordCount(reflection) >= 50
+                    ? "text-emerald-400"
+                    : "text-zinc-400"
+                )}
+              >
+                {wordCount(reflection)} / {MIN_REFLECTION_WORDS} words
+              </span>
+              {wordCount(reflection) < MIN_REFLECTION_WORDS && (
+                <span className="text-rose-400">{MIN_REFLECTION_WORDS} words required</span>
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button
+                onClick={() => setShowResetConfirm(false)}
+                className="
+                  rounded-xl py-2.5 text-sm font-semibold
+                  bg-white/10 border border-white/15
+                "
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={confirmReset}
+                disabled={wordCount(reflection) < MIN_REFLECTION_WORDS}
+                className={cn(
+                  "rounded-xl py-2.5 text-sm font-semibold transition",
+                  wordCount(reflection) >= MIN_REFLECTION_WORDS
+                    ? "bg-rose-500/30 text-rose-100 border border-rose-400/30"
+                    : "bg-white/5 text-zinc-500 border border-white/10 cursor-not-allowed"
+                )}
+              >
+                Reset anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
